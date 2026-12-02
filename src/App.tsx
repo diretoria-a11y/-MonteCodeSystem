@@ -13,6 +13,7 @@ import Contracts from "./pages/Contracts";
 import Keys from "./pages/Keys";
 import Appointments from "./pages/Appointments";
 import Reports from "./pages/Reports";
+import UiDemo from "./pages/UiDemo";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -27,6 +28,7 @@ function Router() {
       <Route path={"/keys"} component={Keys} />
       <Route path={"/appointments"} component={Appointments} />
       <Route path={"/reports"} component={Reports} />
+      <Route path={"/ui-demo"} component={UiDemo} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

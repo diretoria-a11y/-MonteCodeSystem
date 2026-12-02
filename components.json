@@ -4,7 +4,8 @@
   "rsc": false,
   "tsx": true,
   "tailwind": {
-    "css": "client/src/index.css",
+    "config": "",
+    "css": "src/index.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
@@ -15,5 +16,17 @@
     "ui": "@/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
+  },
+  "registries": {
+    "@magicui": "https://magicui.design/r/{name}",
+    "@aceternity": "https://ui.aceternity.com/registry/{name}.json",
+    "@shitui": "https://shitui.in/r/{name}.json",
+    "@beautifului": "https://beautifului.dev/r/{name}.json",
+    "@21st": {
+      "url": "https://21st.dev/r/{name}",
+      "params": {
+        "api_key": "${API_KEY_21ST}"
+      }
+    }
   }
 }
