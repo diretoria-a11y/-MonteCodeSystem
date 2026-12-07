@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, varchar, integer, decimal, boolean, pgEnum, date } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, varchar, integer, decimal, boolean, pgEnum, date, jsonb } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 /**
@@ -70,6 +70,12 @@ export const contractStatusEnum = pgEnum("contract_status", [
 export const locacaoTipoEnum = pgEnum("locacao_tipo", ["comercial", "residencial"]);
 
 // Tabela de Contratos
+/** Características do imóvel enviadas pelo CRM. */
+export type ImovelDados = {
+  tipo: string | null; bairro: string | null; cidade: string | null;
+  quartos: number | null; suites: number | null; banheiros: number | null; vagas: number | null; areaM2: number | null;
+};
+
 export const contracts = pgTable("contracts", {
   id: serial("id").primaryKey(),
   clientName: varchar("clientName", { length: 255 }).notNull(),
@@ -90,6 +96,10 @@ export const contracts = pgTable("contracts", {
   crmReservaId: varchar("crmReservaId", { length: 64 }).unique(),
   imovelCodigo: varchar("imovelCodigo", { length: 50 }),
   corretorNome: varchar("corretorNome", { length: 255 }),
+  // Imóvel no contrato (vem do CRM/Imoview junto com a reserva assinada).
+  iptu: decimal("iptu", { precision: 12, scale: 2 }),
+  proprietarioTelefone: varchar("proprietarioTelefone", { length: 20 }),
+  imovelDados: jsonb("imovelDados").$type<ImovelDados>(),
   createdAt: timestamp("createdAt").defaultNow(),
   updatedAt: timestamp("updatedAt").defaultNow(),
 });

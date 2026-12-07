@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { segredoConfere, validarReserva } from "./integracao-crm";
+import { imovelDados, segredoConfere, validarReserva } from "./integracao-crm";
 
 const SEGREDO = "x".repeat(32);
 
@@ -13,6 +13,21 @@ describe("integração CRM", () => {
       expect(v.r.condominio).toBeNull();
       expect(v.r.locacaoTipo).toBe("residencial");
     }
+  });
+
+  it("guarda o imóvel no contrato: IPTU, telefone do proprietário e características", () => {
+    const v = validarReserva({
+      crmReservaId: "r1", clienteNome: "Cliente", iptu: 1234.56, proprietarioTelefone: "5538988887777",
+      imovel: { tipo: "Apartamento", bairro: "Centro", cidade: "Montes Claros", quartos: 3, vagas: "1", areaM2: 98.5, extra: "ignorado" },
+    });
+    expect(v.ok).toBe(true);
+    if (v.ok) {
+      expect(v.r.iptu).toBe(1234.56);
+      expect(v.r.proprietarioTelefone).toBe("5538988887777");
+      expect(v.r.imovel).toEqual({ tipo: "Apartamento", bairro: "Centro", cidade: "Montes Claros", quartos: 3, suites: null, banheiros: null, vagas: 1, areaM2: 98.5 });
+    }
+    expect(imovelDados({})).toBeNull();
+    expect(imovelDados("x")).toBeNull();
   });
 
   it("recusa sem id, sem cliente, tipo ou data inválidos", () => {

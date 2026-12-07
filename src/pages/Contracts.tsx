@@ -156,7 +156,22 @@ export default function Contracts() {
                           {contract.locacaoTipo ?? "—"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-sm text-slate-600">{contract.endereco}</TableCell>
+                      <TableCell className="text-sm text-slate-600">
+                        <p>{contract.endereco}</p>
+                        {(() => {
+                          const d = contract.imovelDados;
+                          const caract = d ? [d.tipo, d.quartos != null && `${d.quartos} quarto${d.quartos === 1 ? "" : "s"}`, d.vagas != null && `${d.vagas} vaga${d.vagas === 1 ? "" : "s"}`, d.areaM2 != null && `${d.areaM2} m²`].filter(Boolean) : [];
+                          const custos = [contract.condominio && `Condomínio ${brl(contract.condominio)}`, contract.iptu && `IPTU ${brl(contract.iptu)}`].filter(Boolean);
+                          const dono = [contract.proprietario, contract.proprietarioTelefone].filter(Boolean).join(" · ");
+                          return (
+                            <>
+                              {caract.length > 0 && <p className="text-xs text-slate-500">{caract.join(" · ")}</p>}
+                              {custos.length > 0 && <p className="text-xs text-slate-500">{custos.join(" · ")}</p>}
+                              {dono && <p className="text-xs text-slate-500">Proprietário: {dono}</p>}
+                            </>
+                          );
+                        })()}
+                      </TableCell>
                       <TableCell className="font-medium">{brl(contract.valorAluguel)}</TableCell>
                       <TableCell>
                         <Select

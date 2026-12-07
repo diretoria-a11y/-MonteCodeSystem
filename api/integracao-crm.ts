@@ -7,7 +7,7 @@
 import { timingSafeEqual } from "crypto";
 import { eq, inArray } from "drizzle-orm";
 import type { Express, Request, Response, NextFunction } from "express";
-import { contracts } from "../drizzle/schema";
+import { contracts, type ImovelDados } from "../drizzle/schema";
 import { getDb } from "./db";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -29,9 +29,12 @@ export type ReservaAssinada = {
   cep: string | null;
   valorAluguel: number | null;
   condominio: number | null;
+  iptu: number | null;
   garantia: string | null;
   locacaoTipo: "residencial" | "comercial" | null;
   proprietario: string | null;
+  proprietarioTelefone: string | null;
+  imovel: ImovelDados | null;
   corretorNome: string | null;
   dataInicio: string | null;
   observacoes: string | null;
@@ -42,6 +45,22 @@ const num = (v: unknown) => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
   return Number.isFinite(n) && n >= 0 ? n : null;
 };
+
+const inteiro = (v: unknown) => {
+  const n = num(v);
+  return n == null ? null : Math.round(n);
+};
+
+/** Características do imóvel: só os campos conhecidos, cada um limpo. Nada útil → null. */
+export function imovelDados(v: unknown): ImovelDados | null {
+  if (!v || typeof v !== "object") return null;
+  const b = v as Record<string, unknown>;
+  const d: ImovelDados = {
+    tipo: txt(b.tipo, 100), bairro: txt(b.bairro, 120), cidade: txt(b.cidade, 120),
+    quartos: inteiro(b.quartos), suites: inteiro(b.suites), banheiros: inteiro(b.banheiros), vagas: inteiro(b.vagas), areaM2: num(b.areaM2),
+  };
+  return Object.values(d).some((x) => x != null) ? d : null;
+}
 
 /** Valida o corpo enviado pelo CRM. Devolve a reserva ou a lista de problemas. */
 export function validarReserva(body: unknown): { ok: true; r: ReservaAssinada } | { ok: false; erros: string[] } {
@@ -68,9 +87,12 @@ export function validarReserva(body: unknown): { ok: true; r: ReservaAssinada } 
       cep: txt(b.cep, 20),
       valorAluguel: num(b.valorAluguel),
       condominio: num(b.condominio),
+      iptu: num(b.iptu),
       garantia: txt(b.garantia, 100),
       locacaoTipo: (tipo as ReservaAssinada["locacaoTipo"]) ?? null,
       proprietario: txt(b.proprietario, 255),
+      proprietarioTelefone: txt(b.proprietarioTelefone, 20),
+      imovel: imovelDados(b.imovel),
       corretorNome: txt(b.corretorNome, 255),
       dataInicio,
       observacoes: txt(b.observacoes, 4000),
@@ -134,9 +156,12 @@ export function registerIntegracaoCrm(app: Express) {
           cep: r.cep,
           valorAluguel: r.valorAluguel != null ? r.valorAluguel.toFixed(2) : null,
           condominio: r.condominio != null ? r.condominio.toFixed(2) : null,
+          iptu: r.iptu != null ? r.iptu.toFixed(2) : null,
           garantia: r.garantia,
           locacaoTipo: r.locacaoTipo,
           proprietario: r.proprietario,
+          proprietarioTelefone: r.proprietarioTelefone,
+          imovelDados: r.imovel,
           corretorNome: r.corretorNome,
           dataInicioContrato: r.dataInicio ? new Date(r.dataInicio) : null,
           observacoes: r.observacoes,
