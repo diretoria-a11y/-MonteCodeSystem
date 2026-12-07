@@ -64,7 +64,8 @@ export const contractStatusEnum = pgEnum("contract_status", [
   "contrato_enviado",
   "contrato_assinado",
   "troca_titularidade_pagamento",
-  "concluido"
+  "concluido",
+  "cancelado"
 ]);
 
 export const locacaoTipoEnum = pgEnum("locacao_tipo", ["comercial", "residencial"]);
@@ -74,6 +75,13 @@ export const locacaoTipoEnum = pgEnum("locacao_tipo", ["comercial", "residencial
 export type ImovelDados = {
   tipo: string | null; bairro: string | null; cidade: string | null;
   quartos: number | null; suites: number | null; banheiros: number | null; vagas: number | null; areaM2: number | null;
+};
+
+/** Dados do contrato preenchidos na reserva do CRM. */
+export type ContratoDados = {
+  matriculaRI: string | null; cartorioRI: string | null; inscricaoIptu: string | null; unidade: string | null;
+  prazoMeses: number | null; diaVencimento: number | null; indiceReajuste: string | null;
+  condominioPor: "locatario" | "locador" | null; iptuPor: "locatario" | "locador" | null;
 };
 
 export const contracts = pgTable("contracts", {
@@ -100,6 +108,11 @@ export const contracts = pgTable("contracts", {
   iptu: decimal("iptu", { precision: 12, scale: 2 }),
   proprietarioTelefone: varchar("proprietarioTelefone", { length: 20 }),
   imovelDados: jsonb("imovelDados").$type<ImovelDados>(),
+  contratoDados: jsonb("contratoDados").$type<ContratoDados>(),
+  // Versão dos dados recebidos do CRM (reenvio só vale se for mais nova) e cancelamento pedido pelo CRM.
+  crmVersao: integer("crmVersao").default(1),
+  canceladoEm: timestamp("canceladoEm"),
+  canceladoMotivo: varchar("canceladoMotivo", { length: 255 }),
   createdAt: timestamp("createdAt").defaultNow(),
   updatedAt: timestamp("updatedAt").defaultNow(),
 });

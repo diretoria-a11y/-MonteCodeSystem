@@ -23,6 +23,7 @@ const contractStatusColors: Record<string, string> = {
   contrato_assinado: "bg-green-100 text-green-800",
   troca_titularidade_pagamento: "bg-purple-100 text-purple-800",
   concluido: "bg-emerald-100 text-emerald-800",
+  cancelado: "bg-red-100 text-red-800",
 };
 
 const contractStatusLabels: Record<string, string> = {
@@ -32,6 +33,7 @@ const contractStatusLabels: Record<string, string> = {
   contrato_assinado: "Contrato Assinado",
   troca_titularidade_pagamento: "Troca de Titularidade",
   concluido: "Concluído",
+  cancelado: "Cancelado",
 };
 
 
@@ -108,6 +110,7 @@ export default function Contracts() {
                   <SelectItem value="contrato_assinado">Contrato Assinado</SelectItem>
                   <SelectItem value="troca_titularidade_pagamento">Troca de Titularidade</SelectItem>
                   <SelectItem value="concluido">Concluído</SelectItem>
+                  <SelectItem value="cancelado">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -168,6 +171,19 @@ export default function Contracts() {
                               {caract.length > 0 && <p className="text-xs text-slate-500">{caract.join(" · ")}</p>}
                               {custos.length > 0 && <p className="text-xs text-slate-500">{custos.join(" · ")}</p>}
                               {dono && <p className="text-xs text-slate-500">Proprietário: {dono}</p>}
+                              {contract.contratoDados && (
+                                <p className="text-xs text-slate-500">
+                                  {[
+                                    contract.contratoDados.matriculaRI && `Matrícula ${contract.contratoDados.matriculaRI}`,
+                                    contract.contratoDados.inscricaoIptu && `IPTU ${contract.contratoDados.inscricaoIptu}`,
+                                    contract.contratoDados.unidade,
+                                    contract.contratoDados.prazoMeses && `${contract.contratoDados.prazoMeses} meses`,
+                                    contract.contratoDados.diaVencimento && `vence dia ${contract.contratoDados.diaVencimento}`,
+                                    contract.contratoDados.indiceReajuste && `reajuste ${contract.contratoDados.indiceReajuste.toUpperCase()}`,
+                                  ].filter(Boolean).join(" · ")}
+                                </p>
+                              )}
+                              {contract.canceladoMotivo && <p className="text-xs text-red-600">Cancelado: {contract.canceladoMotivo}</p>}
                             </>
                           );
                         })()}

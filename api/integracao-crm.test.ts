@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imovelDados, segredoConfere, validarReserva } from "./integracao-crm";
+import { contratoDados, decidirReenvio, imovelDados, segredoConfere, validarReserva } from "./integracao-crm";
 
 const SEGREDO = "x".repeat(32);
 
@@ -28,6 +28,22 @@ describe("integração CRM", () => {
     }
     expect(imovelDados({})).toBeNull();
     expect(imovelDados("x")).toBeNull();
+  });
+
+  it("dados do contrato: limpa e descarta valores fora da faixa", () => {
+    expect(contratoDados({ matriculaRI: " 12.345 ", prazoMeses: 30, diaVencimento: 40, indiceReajuste: "ipca", condominioPor: "locatario", iptuPor: "x" }))
+      .toEqual({ matriculaRI: "12.345", cartorioRI: null, inscricaoIptu: null, unidade: null, prazoMeses: 30, diaVencimento: null, indiceReajuste: "ipca", condominioPor: "locatario", iptuPor: null });
+    expect(contratoDados({ indiceReajuste: "dolar" })).toBeNull();
+    const v = validarReserva({ crmReservaId: "r1", clienteNome: "C", payloadVersion: 3 });
+    expect(v.ok && v.r.payloadVersion).toBe(3);
+  });
+
+  it("reenvio: atualiza versão nova em elaboração, ignora velha, recusa contrato adiantado", () => {
+    expect(decidirReenvio({ status: "em_elaboracao", crmVersao: 1 }, 2)).toBe("atualizar");
+    expect(decidirReenvio({ status: "pendente_elaboracao", crmVersao: null }, 2)).toBe("atualizar");
+    expect(decidirReenvio({ status: "em_elaboracao", crmVersao: 2 }, 2)).toBe("ignorar");
+    expect(decidirReenvio({ status: "contrato_assinado", crmVersao: 1 }, 2)).toBe("recusar");
+    expect(decidirReenvio({ status: "cancelado", crmVersao: 1 }, 2)).toBe("recusar");
   });
 
   it("recusa sem id, sem cliente, tipo ou data inválidos", () => {
