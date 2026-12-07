@@ -86,6 +86,10 @@ export const contracts = pgTable("contracts", {
   observacoes: text("observacoes"),
   dataInicioContrato: timestamp("dataInicioContrato"),
   createdBy: integer("createdBy"),
+  // Integração com o CRM: a reserva assinada no CRM vira um contrato aqui (uma vez só por reserva).
+  crmReservaId: varchar("crmReservaId", { length: 64 }).unique(),
+  imovelCodigo: varchar("imovelCodigo", { length: 50 }),
+  corretorNome: varchar("corretorNome", { length: 255 }),
   createdAt: timestamp("createdAt").defaultNow(),
   updatedAt: timestamp("updatedAt").defaultNow(),
 });
