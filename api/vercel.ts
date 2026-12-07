@@ -1,10 +1,11 @@
 import "dotenv/config";
 import express from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
-import { registerStorageProxy } from "./storageProxy";
-import { appRouter } from "../routers";
-import { createContext } from "./context";
+import { registerOAuthRoutes } from "./_core/oauth";
+import { registerStorageProxy } from "./_core/storageProxy";
+import { registerIntegracaoCrm } from "./integracao-crm";
+import { appRouter } from "./routers";
+import { createContext } from "./_core/context";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
 registerStorageProxy(app);
 registerOAuthRoutes(app);
+registerIntegracaoCrm(app);
 
 // tRPC API
 app.use(

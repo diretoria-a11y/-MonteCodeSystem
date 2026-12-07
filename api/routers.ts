@@ -1,7 +1,18 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { desc, eq } from "drizzle-orm";
+import { TRPCError } from "@trpc/server";
+import { contracts, contractStatusEnum } from "../drizzle/schema";
+import { getDb } from "./db";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+
+async function dbOuErro() {
+  const db = await getDb();
+  if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Banco indisponível" });
+  return db;
+}
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -15,6 +26,25 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+
+  contratos: router({
+    listar: protectedProcedure.query(async () => {
+      const db = await dbOuErro();
+      return db.select().from(contracts).orderBy(desc(contracts.createdAt)).limit(500);
+    }),
+    mudarStatus: protectedProcedure
+      .input(z.object({ id: z.number().int().positive(), status: z.enum(contractStatusEnum.enumValues) }))
+      .mutation(async ({ input }) => {
+        const db = await dbOuErro();
+        const [c] = await db
+          .update(contracts)
+          .set({ status: input.status, updatedAt: new Date() })
+          .where(eq(contracts.id, input.id))
+          .returning();
+        if (!c) throw new TRPCError({ code: "NOT_FOUND", message: "Contrato não encontrado" });
+        return c;
+      }),
   }),
 
   // TODO: add feature routers here, e.g.
